@@ -3,91 +3,98 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>PUBG Syria - محاكاة</title>
+<title>PUBG SYRIA</title>
+<link rel="manifest" href="data:application/json,{}">
+<meta name="theme-color" content="#e11d2e">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial;touch-action:none}
-body{background:#111;color:#fff;overflow:hidden}
-#top{background:#e11d2e;padding:8px;display:flex;justify-content:space-between;font-weight:900;font-size:15px}
-#top span{background:#000;padding:3px 8px;border-radius:8px}
-canvas{display:block;background:#3a7d2c;width:100vw;height:calc(100vh - 140px)}
-#controls{position:fixed;bottom:0;left:0;right:0;height:140px;display:flex;justify-content:space-between;align-items:center;padding:10px;background:#111}
-#joy{width:90px;height:90px;background:#333;border:3px solid #f5a623;border-radius:50%;position:relative}
-#knob{width:40px;height:40px;background:#f5a623;border-radius:50%;position:absolute;left:25px;top:25px}
-#right{display:flex;gap:10px;align-items:center}
-#fire{width:80px;height:80px;background:#e11d2e;border-radius:50%;border:3px solid #fff;font-size:28px;display:flex;align-items:center;justify-content:center}
-#aim{width:60px;height:60px;background:#333;border-radius:50%;border:2px solid #fff;font-size:22px;display:flex;align-items:center;justify-content:center}
-#reload{padding:10px;background:#f5a623;color:#000;border-radius:10px;font-weight:900;border:none}
-#start{position:fixed;inset:0;background:rgba(0,0,0,.95);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;z-index:20;text-align:center;padding:20px}
-#start h1{font-size:36px;color:#f5a623}
-#start button{background:#f5a623;padding:16px 32px;font-size:22px;font-weight:900;border:none;border-radius:14px}
+body{background:#000;color:#fff;overflow:hidden}
+#hud{position:fixed;top:0;left:0;right:0;background:#e11d2e;display:flex;justify-content:space-between;padding:7px;font-weight:900;z-index:10;font-size:14px}
+#hud b{background:#000;padding:3px 8px;border-radius:8px}
+#minimap{position:fixed;top:38px;left:8px;width:90px;height:90px;background:rgba(0,0,0,.6);border:2px solid #fff;border-radius:10px;z-index:10}
+canvas{display:block;width:100vw;height:100vh;background:#4a7c2e}
+#controls{position:fixed;bottom:0;left:0;right:0;height:150px;display:flex;justify-content:space-between;align-items:center;padding:10px;z-index:10}
+#joy{width:95px;height:95px;background:rgba(255,255,255,.2);border:3px solid #f5a623;border-radius:50%;position:relative}
+#knob{width:42px;height:42px;background:#f5a623;border-radius:50%;position:absolute;left:26px;top:26px}
+#fire{width:82px;height:82px;background:#e11d2e;border-radius:50%;border:3px solid #fff;font-size:30px;display:flex;align-items:center;justify-content:center}
+#jump{width:60px;height:60px;background:#333;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+#lootBtn{padding:10px;background:#f5a623;color:#000;border-radius:10px;font-weight:900;border:none}
+#menu{position:fixed;inset:0;background:linear-gradient(#111,#300);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:30;padding:20px;text-align:center}
+#menu h1{font-size:42px;color:#f5a623}
+#menu input{padding:12px;border-radius:10px;border:none;width:90%;max-width:300px;text-align:center;font-size:18px}
+#menu button{background:#f5a623;padding:16px 30px;font-size:22px;font-weight:900;border:none;border-radius:14px;width:90%;max-width:300px}
+#msg{position:fixed;top:45%;left:0;right:0;text-align:center;font-size:26px;font-weight:900;z-index:20;text-shadow:0 0 10px #000;display:none}
+#install{background:#fff;color:#000;padding:10px 16px;border-radius:10px;font-weight:900;border:none}
 </style>
 </head>
 <body>
-<div id="top"><span>🔫 <b id="ammo">30</b></span><span>❤️ <b id="hp">100</b></span><span>☠️ <b id="kills">0</b></span><span>👥 <b id="leftE">10</b> باقي</span></div>
+<div id="hud"><span>🔫 <b id="gun">يد</b> | <b id="ammo">0</b></span><span>❤️ <b id="hp">100</b></span><span>☠️ <b id="kills">0</b></span><span>👥 <b id="alive">20</b></span></div>
+<canvas id="minimapCanvas" width="90" height="90" style="position:fixed;top:38px;left:8px;z-index:11;background:rgba(0,0,0,.5);border:2px solid #fff;border-radius:10px"></canvas>
 <canvas id="game"></canvas>
 <div id="controls">
 <div id="joy"><div id="knob"></div></div>
-<div id="right">
-<button id="reload" onclick="reload()">🔄 تلقيم</button>
-<div id="aim" onclick="aimMode()">🎯</div>
+<div style="display:flex;gap:8px;align-items:center">
+<button id="lootBtn" onclick="loot()">🎒 لوت</button>
+<div id="jump" onclick="jump()">🦘</div>
 <div id="fire" onclick="shoot()">🔥</div>
 </div>
 </div>
-<div id="start">
+<div id="menu">
 <h1>🇸🇾 PUBG SYRIA 🇸🇾</h1>
-<p style="font-size:18px">لعبة محاكاة - ادخل و اقتل</p>
-<p>🕹️ الجوستيك يسار - امشي وين ما بدك</p>
-<p>🎯 حرك اصبعك على الشاشة لتوجه</p>
-<p>🔥 كبس احمر لتطلق</p>
-<p>اقتل الـ 10 اعداء و اربح</p>
-<button onclick="startGame()">▶️ انزل بالمظلة - العب</button>
+<p>نفس نظام ببجي - بس سورية</p>
+<input id="name" placeholder="اكتب اسمك باللعبة...">
+<button onclick="startGame()">▶️ ابدأ - انزل من الطيارة</button>
+<button onclick="drop()" style="background:#fff">🪂 نزول مظلة</button>
+<button id="install" onclick="alert('من كروم: كبس 3 نقاط فوق -> Add to Home Screen -> رح تصير ايقونة اللعبة عندك متل التطبيق!')">📲 تنزيل اللعبة من كروم</button>
+<p style="font-size:13px;color:#ccc">العب من كروم - بدون متجر - بدون رفع رسمي<br>🕹️ جوستيك امشي - 🔥 اطلق - 🎒 لوت سلاح<br>زون بيصغر - اخر واحد بيربح</p>
 </div>
+<div id="msg"></div>
 <script>
-let cv=document.getElementById('game'),ctx=cv.getContext('2d');
-function resize(){cv.width=window.innerWidth;cv.height=window.innerHeight-140} resize(); window.onresize=resize;
-let px=200,py=200,angle=0,hp=100,ammo=30,kills=0,playing=false,jx=0,jy=0,bullets=[],enemies=[],trees=[],houses=[];
-for(let i=0;i<15;i++) trees.push({x:Math.random()*1200,y:Math.random()*800});
-for(let i=0;i<5;i++) houses.push({x:100+Math.random()*900,y:100+Math.random()*500});
-function spawnE(){enemies=[];for(let i=0;i<10;i++) enemies.push({x:100+Math.random()*1000,y:100+Math.random()*600,hp:3,alive:true})}
-function startGame(){document.getElementById('start').style.display='none';playing=true;spawnE();loop()}
-function reload(){ammo=30;document.getElementById('ammo').innerText=ammo}
-function aimMode(){angle+=0.5}
-function shoot(){if(ammo<=0){alert('خلص الرصاص! كبس تلقيم');return} ammo--;document.getElementById('ammo').innerText=ammo;bullets.push({x:px,y:py,dx:Math.cos(angle)*14,dy:Math.sin(angle)*14,life:30})}
-// joystick
+let cv=document.getElementById('game'),ctx=cv.getContext('2d'),mc=document.getElementById('minimapCanvas'),mctx=mc.getContext('2d');
+function resize(){cv.width=innerWidth;cv.height=innerHeight} resize(); onresize=resize;
+let px=500,py=500,angle=0,hp=100,ammo=0,gun='يد',kills=0,playing=false,phase='menu',jx=0,jy=0,bullets=[],enemies=[],loots=[],houses=[],trees=[],zone={x:600,y:400,r:600},zoneTimer=0,planeY=0,playerName='بطل';
+for(let i=0;i<8;i++) houses.push({x:Math.random()*1500,y:Math.random()*1000});
+for(let i=0;i<25;i++) trees.push({x:Math.random()*1600,y:Math.random()*1200});
+for(let i=0;i<12;i++) loots.push({x:100+Math.random()*1300,y:100+Math.random()*900,type:['M416','AKM','Kar98','UMP'][Math.floor(Math.random()*4)],taken:false});
+function showMsg(t){let m=document.getElementById('msg');m.innerText=t;m.style.display='block';setTimeout(()=>m.style.display='none',2000)}
+function startGame(){playerName=document.getElementById('name').value||'بطل سوريا';document.getElementById('menu').style.display='none';playing=true;phase='plane';planeY=0;showMsg('✈️ الطيارة طايرة... كبس نزول مظلة');enemies=[];for(let i=0;i<19;i++) enemies.push({x:100+Math.random()*1300,y:100+Math.random()*900,hp:3,alive:true,gun:'AKM'});loop()}
+function drop(){if(phase!=='plane')return;phase='fall';showMsg('🪂 نازل بالمظلة...')}
+function loot(){let near=loots.find(l=>!l.taken&&Math.abs(l.x-px)<50&&Math.abs(l.y-py)<50);if(near){gun=near.type;ammo=30;near.taken=true;document.getElementById('gun').innerText=gun;document.getElementById('ammo').innerText=ammo;showMsg('🔫 لقيت '+gun+'!')}else showMsg('🎒 روح عند السلاح الاصفر و كبس لوت')}
+function jump(){py-=30;showMsg('🦘 نطيت!')}
+function shoot(){if(gun==='يد'){showMsg('👊 لازم تلاقي سلاح اول! روح عند الاصفر');return} if(ammo<=0){showMsg('خلص الرصاص! لوت سلاح تاني');return} ammo--;document.getElementById('ammo').innerText=ammo;bullets.push({x:px,y:py,dx:Math.cos(angle)*16,dy:Math.sin(angle)*16,life:25})}
 let joy=document.getElementById('joy'),knob=document.getElementById('knob'),drag=false;
-joy.addEventListener('touchstart',e=>{drag=true}); joy.addEventListener('touchmove',e=>{if(!drag)return;let t=e.touches[0],r=joy.getBoundingClientRect();let dx=t.clientX-(r.left+45),dy=t.clientY-(r.top+45);let l=Math.sqrt(dx*dx+dy*dy);if(l>30){dx=dx/l*30;dy=dy/l*30} knob.style.left=(25+dx)+'px'; knob.style.top=(25+dy)+'px'; jx=dx/30; jy=dy/30;}); joy.addEventListener('touchend',()=>{drag=false;jx=0;jy=0;knob.style.left='25px';knob.style.top='25px'});
-// aim by touching canvas
-cv.addEventListener('touchmove',e=>{let t=e.touches[0];let r=cv.getBoundingClientRect();angle=Math.atan2(t.clientY-r.top-py, t.clientX-r.left-px)}, {passive:true});
-// keyboard
-let keys={}; document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; if(e.key==' ')shoot(); if(e.key=='r')reload()}); document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-function loop(){if(!playing)return; 
-// move
-if(keys['w']||keys['arrowup']) jy=-1; if(keys['s']||keys['arrowdown']) jy=1; if(keys['a']||keys['arrowleft']) jx=-1; if(keys['d']||keys['arrowright']) jx=1;
-px+=jx*4; py+=jy*4; px=Math.max(20,Math.min(1200,px)); py=Math.max(20,Math.min(800,py));
-if(keys['w']||keys['s']||keys['a']||keys['d']){} else if(!drag){jx=0;jy=0}
-// camera
-let camX=px-cv.width/2, camY=py-cv.height/2;
-ctx.fillStyle='#3a7d2c'; ctx.fillRect(0,0,cv.width,cv.height);
-// ground details
-ctx.fillStyle='#2d5a2d'; for(let i=0;i<20;i++){ctx.fillRect((i*120-camX)%1200, (i*80-camY)%800, 40, 20)}
+joy.addEventListener('touchstart',()=>drag=true);joy.addEventListener('touchmove',e=>{if(!drag)return;let t=e.touches[0],r=joy.getBoundingClientRect();let dx=t.clientX-(r.left+47),dy=t.clientY-(r.top+47);let l=Math.sqrt(dx*dx+dy*dy);if(l>30){dx=dx/l*30;dy=dy/l*30}knob.style.left=(26+dx)+'px';knob.style.top=(26+dy)+'px';jx=dx/30;jy=dy/30});joy.addEventListener('touchend',()=>{drag=false;jx=0;jy=0;knob.style.left='26px';knob.style.top='26px'});
+cv.addEventListener('touchmove',e=>{let t=e.touches[0];let r=cv.getBoundingClientRect();angle=Math.atan2(t.clientY-r.top-(py-(py-cv.height/2)),t.clientX-r.left-(px-(px-cv.width/2)))},{passive:true});
+function loop(){if(!playing)return;
+if(phase==='plane'){ctx.fillStyle='#87CEEB';ctx.fillRect(0,0,cv.width,cv.height);ctx.font='40px Arial';ctx.fillText('✈️✈️✈️',planeY%cv.width,100);ctx.fillStyle='#000';ctx.font='22px Arial';ctx.fillText('الطيارة طايرة فوق سوريا... كبس نزول مظلة',20,200);planeY+=3;requestAnimationFrame(loop);return}
+if(phase==='fall'){py+=8;if(py>500){phase='play';showMsg('✅ وصلت الارض! روح لوت سلاح بسرعة')}ctx.fillStyle='#87CEEB';ctx.fillRect(0,0,cv.width,cv.height);ctx.font='50px Arial';ctx.fillText('🪂',cv.width/2,py%cv.height);requestAnimationFrame(loop);return}
+// zone shrink
+zoneTimer++; if(zoneTimer%600===0 && zone.r>150){zone.r-=80;showMsg('⚠️ الزون عم يصغر! روح على الدائرة البيضا')}
+px+=jx*4.5; py+=jy*4.5; px=Math.max(20,Math.min(1600,px)); py=Math.max(20,Math.min(1200,py));
+let camX=px-cv.width/2,camY=py-cv.height/2;
+// check zone damage
+let dz=Math.sqrt((px-zone.x)**2+(py-zone.y)**2); if(dz>zone.r){hp-=0.3;document.getElementById('hp').innerText=Math.floor(hp);if(hp<=0){alert('💀 متت برا الزون! قتلت '+kills);location.reload()}}
+ctx.fillStyle='#4a7c2e';ctx.fillRect(0,0,cv.width,cv.height);
+// roads
+ctx.fillStyle='#777';ctx.fillRect(0-zone.x+zone.x-camX,400-camY,1600,40);ctx.fillRect(800-camX,0-camY,40,1200);
 // houses
-houses.forEach(h=>{ctx.fillStyle='#8b5a2b'; ctx.fillRect(h.x-camX,h.y-camY,90,70); ctx.fillStyle='#5a3a1a'; ctx.fillRect(h.x-camX+30,h.y-camY+40,30,30); ctx.fillStyle='#fff'; ctx.font='12px Arial'; ctx.fillText('🏠',h.x-camX+30,h.y-camY+20)});
+houses.forEach(h=>{ctx.fillStyle='#a67c52';ctx.fillRect(h.x-camX,h.y-camY,110,85);ctx.fillStyle='#333';ctx.fillRect(h.x-camX+35,h.y-camY+50,40,35);ctx.fillStyle='#fff';ctx.font='14px Arial';ctx.fillText('🏠 بيت',h.x-camX+20,h.y-camY+20)});
 // trees
-trees.forEach(t=>{ctx.font='28px Arial'; ctx.fillText('🌳',t.x-camX,t.y-camY)});
-// enemies
-enemies.forEach(e=>{if(!e.alive)return; // move towards player a bit
-let dx=px-e.x, dy=py-e.y, d=Math.sqrt(dx*dx+dy*dy); if(d>200){e.x+=dx/d*0.8; e.y+=dy/d*0.8}
-ctx.font='30px Arial'; ctx.fillText('💀',e.x-camX,e.y-camY); ctx.fillStyle='red'; ctx.fillRect(e.x-camX,e.y-camY-10,e.hp*12,5);
-if(d<40){hp-=0.2; document.getElementById('hp').innerText=Math.floor(hp); if(hp<=0){alert('استشهدت! قتلت '+kills+' - حاول مرة تانية'); location.reload()}}
-});
+trees.forEach(t=>{ctx.font='26px Arial';ctx.fillText('🌳',t.x-camX,t.y-camY)});
+// loots
+loots.forEach(l=>{if(!l.taken){ctx.font='22px Arial';ctx.fillText('🔫 '+l.type,l.x-camX,l.y-camY)}});
+// zone circle
+ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(zone.x-camX,zone.y-camY,zone.r,0,7);ctx.stroke();
+// enemies - soldiers
+enemies.forEach(e=>{if(!e.alive)return;let dx=px-e.x,dy=py-e.y,d=Math.sqrt(dx*dx+dy*dy);if(d<350&&d>80){e.x+=dx/d*1;e.y+=dy/d*1}ctx.font='30px Arial';ctx.fillText('🪖',e.x-camX,e.y-camY);ctx.fillStyle='red';ctx.fillRect(e.x-camX,e.y-camY-12,e.hp*12,5);if(d<45){hp-=0.4;document.getElementById('hp').innerText=Math.floor(hp);if(hp<=0){alert('استشهدت! قتلت '+kills);location.reload()}}});
 // bullets
-bullets.forEach((b,bi)=>{b.x+=b.dx; b.y+=b.dy; b.life--; ctx.fillStyle='yellow'; ctx.beginPath(); ctx.arc(b.x-camX,b.y-camY,4,0,7); ctx.fill(); if(b.life<=0) bullets.splice(bi,1);
-enemies.forEach(e=>{if(e.alive && Math.abs(b.x-e.x)<20 && Math.abs(b.y-e.y)<20){e.hp--; bullets.splice(bi,1); if(e.hp<=0){e.alive=false; kills++; document.getElementById('kills').innerText=kills; let left=enemies.filter(x=>x.alive).length; document.getElementById('leftE').innerText=left; if(left==0){alert('🏆 ربحت الحرب يا بطل! سوريا حرة!'); location.reload()}}}});
-});
-// player - soldier
-ctx.font='32px Arial'; ctx.save(); ctx.translate(px-camX,py-camY); ctx.rotate(angle); ctx.fillText('🪖🔫',-10,10); ctx.restore();
-// aim line
-ctx.strokeStyle='rgba(255,255,255,.6)'; ctx.beginPath(); ctx.moveTo(px-camX,py-camY); ctx.lineTo(px-camX+Math.cos(angle)*60,py-camY+Math.sin(angle)*60); ctx.stroke();
+bullets.forEach((b,bi)=>{b.x+=b.dx;b.y+=b.dy;b.life--;ctx.fillStyle='yellow';ctx.beginPath();ctx.arc(b.x-camX,b.y-camY,4,0,7);ctx.fill();if(b.life<=0)bullets.splice(bi,1);enemies.forEach(e=>{if(e.alive&&Math.abs(b.x-e.x)<22&&Math.abs(b.y-e.y)<22){e.hp--;bullets.splice(bi,1);if(e.hp<=0){e.alive=false;kills++;document.getElementById('kills').innerText=kills;document.getElementById('alive').innerText=enemies.filter(x=>x.alive).length;if(enemies.filter(x=>x.alive).length===0){alert('🏆🏆 WINNER WINNER CHICKEN DINNER! ربحت يا '+playerName);location.reload()}}}})});
+// player
+ctx.font='34px Arial';ctx.save();ctx.translate(px-camX,py-camY);ctx.rotate(angle);ctx.fillText('🧍‍♂️🔫',-10,10);ctx.restore();ctx.fillStyle='#fff';ctx.font='13px Arial';ctx.fillText(playerName,px-camX-20,py-camY+35);
+// crosshair
+ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(px-camX+Math.cos(angle)*70,py-camY+Math.sin(angle)*70);ctx.lineTo(px-camX+Math.cos(angle)*85,py-camY+Math.sin(angle)*85);ctx.stroke();
+// minimap
+mctx.clearRect(0,0,90,90);mctx.fillStyle='#4a7c2e';mctx.fillRect(0,0,90,90);mctx.strokeStyle='#fff';mctx.beginPath();mctx.arc(zone.x/1600*90,zone.y/1200*90,zone.r/1600*90,0,7);mctx.stroke();mctx.fillStyle='red';mctx.fillRect(px/1600*90,py/1200*90,4,4);
 requestAnimationFrame(loop);
 }
 </script>
