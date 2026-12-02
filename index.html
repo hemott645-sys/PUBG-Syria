@@ -2,79 +2,94 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PUBG Syria - حرب سوريا</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PUBG Syria - محاكاة</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#111;color:#fff;text-align:center}
-header{background:#e11d2e;padding:12px;font-weight:900;font-size:22px}
-#info{background:#222;padding:8px;font-size:16px}
-canvas{background:linear-gradient(#87CEEB,#2d5a2d);display:block;margin:8px auto;border:3px solid #f5a623;max-width:96vw}
-#weapons{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:8px}
-#weapons button{background:#333;color:#fff;padding:10px 12px;border:2px solid #f5a623;border-radius:10px;font-size:14px;font-weight:900}
-#weapons button.active{background:#f5a623;color:#000}
-#btns{display:flex;justify-content:center;gap:8px;padding:8px}
-#btns button{background:#e11d2e;color:#fff;border:none;padding:14px 20px;font-size:17px;font-weight:900;border-radius:12px}
-#start{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;z-index:10;padding:20px}
-#start h1{font-size:38px;color:#f5a623}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;touch-action:none}
+body{background:#111;color:#fff;overflow:hidden}
+#top{background:#e11d2e;padding:8px;display:flex;justify-content:space-between;font-weight:900;font-size:15px}
+#top span{background:#000;padding:3px 8px;border-radius:8px}
+canvas{display:block;background:#3a7d2c;width:100vw;height:calc(100vh - 140px)}
+#controls{position:fixed;bottom:0;left:0;right:0;height:140px;display:flex;justify-content:space-between;align-items:center;padding:10px;background:#111}
+#joy{width:90px;height:90px;background:#333;border:3px solid #f5a623;border-radius:50%;position:relative}
+#knob{width:40px;height:40px;background:#f5a623;border-radius:50%;position:absolute;left:25px;top:25px}
+#right{display:flex;gap:10px;align-items:center}
+#fire{width:80px;height:80px;background:#e11d2e;border-radius:50%;border:3px solid #fff;font-size:28px;display:flex;align-items:center;justify-content:center}
+#aim{width:60px;height:60px;background:#333;border-radius:50%;border:2px solid #fff;font-size:22px;display:flex;align-items:center;justify-content:center}
+#reload{padding:10px;background:#f5a623;color:#000;border-radius:10px;font-weight:900;border:none}
+#start{position:fixed;inset:0;background:rgba(0,0,0,.95);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;z-index:20;text-align:center;padding:20px}
+#start h1{font-size:36px;color:#f5a623}
+#start button{background:#f5a623;padding:16px 32px;font-size:22px;font-weight:900;border:none;border-radius:14px}
 </style>
 </head>
 <body>
-<header>🇸🇾 PUBG SYRIA - حرب سوريا 🇸🇾</header>
-<div id="info">النقاط: <b id="pts">0</b> | الصحة: <b id="hp">100</b> | القتلى: <b id="kills">0</b> | السلاح: <b id="wname">دوشكا</b></div>
-<canvas id="game" width="380" height="460"></canvas>
-<div id="weapons">
-<button id="b1" class="active" onclick="setW('دوشكا',1)">🔫 دوشكا</button>
-<button id="b2" onclick="setW('23 ملم',2)">💥 23 ملم</button>
-<button id="b3" onclick="setW('مدفعية',3)">💣 مدفعية</button>
-<button id="b4" onclick="setW('دبابة',4)">🛡️ دبابة</button>
+<div id="top"><span>🔫 <b id="ammo">30</b></span><span>❤️ <b id="hp">100</b></span><span>☠️ <b id="kills">0</b></span><span>👥 <b id="leftE">10</b> باقي</span></div>
+<canvas id="game"></canvas>
+<div id="controls">
+<div id="joy"><div id="knob"></div></div>
+<div id="right">
+<button id="reload" onclick="reload()">🔄 تلقيم</button>
+<div id="aim" onclick="aimMode()">🎯</div>
+<div id="fire" onclick="shoot()">🔥</div>
 </div>
-<div id="btns">
-<button onclick="move('left')">⬅️</button>
-<button onclick="shoot()">🔥 اطلاق</button>
-<button onclick="callPlane()">✈️ طيارة</button>
-<button onclick="move('right')">➡️</button>
 </div>
 <div id="start">
-<h1>🔥 PUBG SYRIA 🔥</h1>
-<p>✈️ طيارات حربية</p>
-<p>🛡️ دبابات - 🔫 دوشكا - 💥 23 ملم - 💣 مدفعية</p>
-<p>اقتل الاعداء و لا تخليهم يوصلوا</p>
-<button style="background:#f5a623;padding:15px 30px;font-size:20px;font-weight:900;border:none;border-radius:12px" onclick="startGame()">▶️ العب هلق يا بطل</button>
+<h1>🇸🇾 PUBG SYRIA 🇸🇾</h1>
+<p style="font-size:18px">لعبة محاكاة - ادخل و اقتل</p>
+<p>🕹️ الجوستيك يسار - امشي وين ما بدك</p>
+<p>🎯 حرك اصبعك على الشاشة لتوجه</p>
+<p>🔥 كبس احمر لتطلق</p>
+<p>اقتل الـ 10 اعداء و اربح</p>
+<button onclick="startGame()">▶️ انزل بالمظلة - العب</button>
 </div>
 <script>
-let c=document.getElementById('game'),x=c.getContext('2d');
-let px=170,pts=0,hp=100,kills=0,bullets=[],enemies=[],planes=[],tanks=[],playing=false,weapon=1,wname='دوشكا';
-function setW(n,w){weapon=w;wname=n;document.getElementById('wname').innerText=n;document.querySelectorAll('#weapons button').forEach(b=>b.classList.remove('active'));document.getElementById('b'+w).classList.add('active');}
-function startGame(){document.getElementById('start').style.display='none';playing=true;setInterval(spawn,900);setInterval(spawnPlane,4000);setInterval(spawnTank,5000);loop();}
-function spawn(){if(!playing)return;enemies.push({x:Math.random()*340,y:-20});}
-function spawnPlane(){if(!playing)return;planes.push({x:-60,y:30+Math.random()*60});}
-function spawnTank(){if(!playing)return;tanks.push({x:Math.random()*320,y:-30});}
-function move(d){if(d=='left')px-=30;if(d=='right')px+=30;px=Math.max(0,Math.min(340,px));}
-function shoot(){
-if(weapon==1)bullets.push({x:px+20,y:400,s:12,dmg:1});
-if(weapon==2){bullets.push({x:px+5,y:400,s:12,dmg:2});bullets.push({x:px+35,y:400,s:12,dmg:2});}
-if(weapon==3)bullets.push({x:px+20,y:400,s:6,dmg:5,big:true});
-if(weapon==4)bullets.push({x:px+20,y:400,s:10,dmg:3,tank:true});
+let cv=document.getElementById('game'),ctx=cv.getContext('2d');
+function resize(){cv.width=window.innerWidth;cv.height=window.innerHeight-140} resize(); window.onresize=resize;
+let px=200,py=200,angle=0,hp=100,ammo=30,kills=0,playing=false,jx=0,jy=0,bullets=[],enemies=[],trees=[],houses=[];
+for(let i=0;i<15;i++) trees.push({x:Math.random()*1200,y:Math.random()*800});
+for(let i=0;i<5;i++) houses.push({x:100+Math.random()*900,y:100+Math.random()*500});
+function spawnE(){enemies=[];for(let i=0;i<10;i++) enemies.push({x:100+Math.random()*1000,y:100+Math.random()*600,hp:3,alive:true})}
+function startGame(){document.getElementById('start').style.display='none';playing=true;spawnE();loop()}
+function reload(){ammo=30;document.getElementById('ammo').innerText=ammo}
+function aimMode(){angle+=0.5}
+function shoot(){if(ammo<=0){alert('خلص الرصاص! كبس تلقيم');return} ammo--;document.getElementById('ammo').innerText=ammo;bullets.push({x:px,y:py,dx:Math.cos(angle)*14,dy:Math.sin(angle)*14,life:30})}
+// joystick
+let joy=document.getElementById('joy'),knob=document.getElementById('knob'),drag=false;
+joy.addEventListener('touchstart',e=>{drag=true}); joy.addEventListener('touchmove',e=>{if(!drag)return;let t=e.touches[0],r=joy.getBoundingClientRect();let dx=t.clientX-(r.left+45),dy=t.clientY-(r.top+45);let l=Math.sqrt(dx*dx+dy*dy);if(l>30){dx=dx/l*30;dy=dy/l*30} knob.style.left=(25+dx)+'px'; knob.style.top=(25+dy)+'px'; jx=dx/30; jy=dy/30;}); joy.addEventListener('touchend',()=>{drag=false;jx=0;jy=0;knob.style.left='25px';knob.style.top='25px'});
+// aim by touching canvas
+cv.addEventListener('touchmove',e=>{let t=e.touches[0];let r=cv.getBoundingClientRect();angle=Math.atan2(t.clientY-r.top-py, t.clientX-r.left-px)}, {passive:true});
+// keyboard
+let keys={}; document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; if(e.key==' ')shoot(); if(e.key=='r')reload()}); document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+function loop(){if(!playing)return; 
+// move
+if(keys['w']||keys['arrowup']) jy=-1; if(keys['s']||keys['arrowdown']) jy=1; if(keys['a']||keys['arrowleft']) jx=-1; if(keys['d']||keys['arrowright']) jx=1;
+px+=jx*4; py+=jy*4; px=Math.max(20,Math.min(1200,px)); py=Math.max(20,Math.min(800,py));
+if(keys['w']||keys['s']||keys['a']||keys['d']){} else if(!drag){jx=0;jy=0}
+// camera
+let camX=px-cv.width/2, camY=py-cv.height/2;
+ctx.fillStyle='#3a7d2c'; ctx.fillRect(0,0,cv.width,cv.height);
+// ground details
+ctx.fillStyle='#2d5a2d'; for(let i=0;i<20;i++){ctx.fillRect((i*120-camX)%1200, (i*80-camY)%800, 40, 20)}
+// houses
+houses.forEach(h=>{ctx.fillStyle='#8b5a2b'; ctx.fillRect(h.x-camX,h.y-camY,90,70); ctx.fillStyle='#5a3a1a'; ctx.fillRect(h.x-camX+30,h.y-camY+40,30,30); ctx.fillStyle='#fff'; ctx.font='12px Arial'; ctx.fillText('🏠',h.x-camX+30,h.y-camY+20)});
+// trees
+trees.forEach(t=>{ctx.font='28px Arial'; ctx.fillText('🌳',t.x-camX,t.y-camY)});
+// enemies
+enemies.forEach(e=>{if(!e.alive)return; // move towards player a bit
+let dx=px-e.x, dy=py-e.y, d=Math.sqrt(dx*dx+dy*dy); if(d>200){e.x+=dx/d*0.8; e.y+=dy/d*0.8}
+ctx.font='30px Arial'; ctx.fillText('💀',e.x-camX,e.y-camY); ctx.fillStyle='red'; ctx.fillRect(e.x-camX,e.y-camY-10,e.hp*12,5);
+if(d<40){hp-=0.2; document.getElementById('hp').innerText=Math.floor(hp); if(hp<=0){alert('استشهدت! قتلت '+kills+' - حاول مرة تانية'); location.reload()}}
+});
+// bullets
+bullets.forEach((b,bi)=>{b.x+=b.dx; b.y+=b.dy; b.life--; ctx.fillStyle='yellow'; ctx.beginPath(); ctx.arc(b.x-camX,b.y-camY,4,0,7); ctx.fill(); if(b.life<=0) bullets.splice(bi,1);
+enemies.forEach(e=>{if(e.alive && Math.abs(b.x-e.x)<20 && Math.abs(b.y-e.y)<20){e.hp--; bullets.splice(bi,1); if(e.hp<=0){e.alive=false; kills++; document.getElementById('kills').innerText=kills; let left=enemies.filter(x=>x.alive).length; document.getElementById('leftE').innerText=left; if(left==0){alert('🏆 ربحت الحرب يا بطل! سوريا حرة!'); location.reload()}}}});
+});
+// player - soldier
+ctx.font='32px Arial'; ctx.save(); ctx.translate(px-camX,py-camY); ctx.rotate(angle); ctx.fillText('🪖🔫',-10,10); ctx.restore();
+// aim line
+ctx.strokeStyle='rgba(255,255,255,.6)'; ctx.beginPath(); ctx.moveTo(px-camX,py-camY); ctx.lineTo(px-camX+Math.cos(angle)*60,py-camY+Math.sin(angle)*60); ctx.stroke();
+requestAnimationFrame(loop);
 }
-function callPlane(){if(!playing)return;planes.push({x:-60,y:20});pts+=5;alert('✈️ الطيارة جاية تقصف!');}
-function loop(){
-x.clearRect(0,0,380,460);
-x.font='28px Arial';x.fillText('🪖',px,430);
-if(weapon==4)x.fillText('🛡️',px-5,430);
-bullets.forEach((b,i)=>{b.y-=b.s;x.fillStyle=b.big?'orange':'yellow';x.beginPath();x.arc(b.x,b.y,b.big?12:4,0,7);x.fill();if(b.y<0)bullets.splice(i,1);});
-enemies.forEach((e,ei)=>{e.y+=3;x.font='26px Arial';x.fillText('💀',e.x,e.y+22);
-bullets.forEach((b,bi)=>{if(b.x>e.x-10&&b.x<e.x+35&&b.y>e.y&&b.y<e.y+30){enemies.splice(ei,1);bullets.splice(bi,1);pts+=10;kills++;}});
-if(e.y>430){enemies.splice(ei,1);hp-=10;if(hp<=0){alert('💀 انتهت المعركة! نقاطك: '+pts+' | قتلى: '+kills);location.reload();}}});
-planes.forEach((p,pi)=>{p.x+=5;x.font='34px Arial';x.fillText('✈️',p.x,p.y);if(p.x>380)planes.splice(pi,1);
-enemies.forEach((e,ei)=>{if(Math.abs(p.x-e.x)<40&&Math.abs(p.y-e.y)<40){enemies.splice(ei,1);pts+=15;kills++;}});});
-tanks.forEach((t,ti)=>{t.y+=1.5;x.font='30px Arial';x.fillText('🛡️',t.x,t.y+25);
-bullets.forEach((b,bi)=>{if(b.x>t.x-10&&b.x<t.x+40&&b.y>t.y&&b.y<t.y+35){tanks.splice(ti,1);bullets.splice(bi,1);pts+=25;kills+=2;}});
-if(t.y>430){tanks.splice(ti,1);hp-=15;}});
-document.getElementById('pts').innerText=pts;document.getElementById('hp').innerText=hp;document.getElementById('kills').innerText=kills;
-if(playing)requestAnimationFrame(loop);
-}
-document.addEventListener('keydown',e=>{if(e.key=='ArrowLeft')move('left');if(e.key=='ArrowRight')move('right');if(e.key==' ')shoot();});
 </script>
 </body>
-  </html>
+</html>
